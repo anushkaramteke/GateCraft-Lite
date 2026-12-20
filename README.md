@@ -68,6 +68,106 @@ GateCraft-Lite/
 
 Created as a digital logic simulation project for a competition.
 
-## License
+## Technical Deep Dive — Competition Questions
 
-MIT License
+### Question 01: Explain two ticks of an SR Latch using `step()`.
+
+The simulation function in my JavaScript source is named `step()`. It uses two maps: `snapMap` and `nextMap`.
+
+The purpose is to calculate every node's next output from the same previous state before updating any node.
+
+**Initial SR Latch state:**
+
+- S (`n1`) = 0
+- R (`n2`) = 0
+- Q (`n3`) = 0
+- Q̄ (`n4`) = 1
+
+**Example: Set operation (S = 1, R = 0).**
+
+First, the input S is toggled HIGH.
+
+**Tick 1:**
+
+1. `snapMap` captures the current outputs of all nodes.
+2. Each node reads its connected inputs from `snapMap`.
+3. `evaluate(n, vals)` calculates the next output.
+4. The results are stored in `nextMap`.
+5. Only after all calculations finish, the code updates `n.prev` and `n.out`.
+
+For the two NOR gates:
+
+- Q next = NOT (R OR previous Q̄) = NOT (0 OR 1) = 0.
+- Q̄ next = NOT (S OR previous Q) = NOT (1 OR 0) = 0.
+
+Both NOR outputs become 0 after this tick.
+
+**Tick 2:**
+
+The new snapshot contains Q = 0 and Q̄ = 0.
+
+- Q next = NOT (0 OR 0) = 1.
+- Q̄ next = NOT (1 OR 0) = 0.
+
+The latch has now reached the Set state: Q = 1 and Q̄ = 0.
+
+The LED nodes read the previous snapshot too, so their displayed values can take another tick to reflect the new gate outputs.
+
+**Why use a second buffer?**
+
+If wire values or node outputs were updated immediately while iterating through the nodes, later nodes could read values already changed during the same tick.
+
+This would make simulation results depend on the order in which nodes are stored in the array. Feedback circuits such as the SR Latch could behave inconsistently.
+
+Using `snapMap` for reading and `nextMap` for calculating results ensures that every node uses the same previous state.
+
+Relevant functions: `step()`, `evaluate()`, `serializeOutputs()`.
+
+### Question 02: What happens when a gate with three attached wires is deleted?
+
+The deletion is handled by `deleteSelected()`.
+
+When a node is selected and deleted, the code performs the following cleanup:
+
+1. Finds the selected node using `nodeBy(selected)`.
+2. Calls `pushUndo()` to preserve the previous circuit state.
+3. Removes the selected node from the `nodes` array:
+
+   `nodes = nodes.filter(n => n.id !== selected);`
+
+4. Removes every wire connected to that node, whether it is an incoming or outgoing wire:
+
+   `wires = wires.filter(w => w.from !== selected && w.to !== selected);`
+
+5. Cancels an unfinished wire operation if `wireStart` refers to the deleted node.
+6. Clears the selected node reference.
+7. Calls `resetOscillationTracker()` to reset the simulation's feedback tracking.
+8. Calls `render()` to redraw the workspace without the deleted node or its attached wires.
+9. Calls `saveNow()` to update localStorage.
+10. Displays a confirmation message.
+
+Therefore, if a gate has three attached wires, all three are removed from the circuit state and disappear when the workspace is rendered again.
+
+**How do I prevent ID clashes after JSON import?**
+
+The function `validateAndNormalize(data)` checks the imported nodes and finds the largest existing numeric node ID.
+
+It uses:
+
+`/^n(\d+)$/`
+
+to identify IDs such as `n1`, `n2`, and `n15`.
+
+It calculates `maxIdNum`, then sets the next sequence value using:
+
+`seq: Math.max(parsedSeq, maxIdNum + 1)`
+
+When a new node is created, `addNode()` assigns its ID using:
+
+`id: 'n' + seq++`
+
+For example, if the imported circuit contains `n1`, `n2`, and `n8`, the next automatically generated ID will be at least `n9`.
+
+This prevents newly created nodes from clashing with the imported nodes that follow the `n<number>` naming format.
+
+Relevant functions: `deleteSelected()`, `pushUndo()`, `render()`, `saveNow()`, `validateAndNormalize()`, and `addNode()`.
