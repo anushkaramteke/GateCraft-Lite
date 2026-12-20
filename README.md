@@ -173,7 +173,7 @@ This prevents newly created nodes from clashing with the imported nodes that fol
 Relevant functions: `deleteSelected()`, `pushUndo()`, `render()`, `saveNow()`, `validateAndNormalize()`, and `addNode()`.
 
 Screenshots:
-<img width="1920" height="897" alt="Screenshot (583)" src="https://github.com/user-attachments/assets/f81f0fe6-595a-49b7-a2e0-eb61dba0d0f9" />
-<img width="1906" height="916" alt="Screenshot (584)" src="https://github.com/user-attachments/assets/f03cd608-6c59-4122-b2de-c393dc7e16ea" />
-<img width="1920" height="912" alt="Screenshot (585)" src="https://github.com/user-attachments/assets/b261c4a0-98cc-470d-b053-535882065eae" />
+SR Latch<img width="1920" height="897" alt="Screenshot (583)" src="https://github.com/user-attachments/assets/f81f0fe6-595a-49b7-a2e0-eb61dba0d0f9" />
+Ring Oscillation<img width="1906" height="916" alt="Screenshot (584)" src="https://github.com/user-attachments/assets/f03cd608-6c59-4122-b2de-c393dc7e16ea" />
+Half Adder<img width="1920" height="912" alt="Screenshot (585)" src="https://github.com/user-attachments/assets/b261c4a0-98cc-470d-b053-535882065eae" />
 
