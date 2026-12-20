@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GateCraft Lite — Digital Logic Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">GATECRAFT<span>.</span>OS <span class="badge">LITE</span></div>
+    <div class="header-meta">
+      <span class="meta-pill" id="tickBadge">TICK 0</span>
+      <span class="meta-pill state-pill" id="circuitState">IDLE</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside>
+      <div class="section">LOGIC GATES</div>
+      <div class="panel">
+        <div class="palette">
+          <button type="button" data-add="AND">AND</button>
+          <button type="button" data-add="OR">OR</button>
+          <button type="button" data-add="NOT">NOT</button>
+          <button type="button" data-add="NAND">NAND</button>
+          <button type="button" data-add="NOR">NOR</button>
+          <button type="button" data-add="XOR">XOR</button>
+          <button type="button" data-add="XNOR">XNOR</button>
+        </div>
+      </div>
+
+      <div class="section">I/O &amp; CLOCK</div>
+      <div class="panel">
+        <div class="palette">
+          <button type="button" class="lime" data-add="INPUT">INPUT</button>
+          <button type="button" class="yellow" data-add="CLOCK">CLOCK</button>
+          <button type="button" class="full-span" data-add="LED">LED OUTPUT</button>
+        </div>
+      </div>
+
+      <div class="section">SIMULATION</div>
+      <div class="panel">
+        <div class="controls">
+          <button type="button" class="primary" id="play" title="Play simulation (Space)">▶ PLAY</button>
+          <button type="button" id="pause" title="Pause simulation (Space)">Ⅱ PAUSE</button>
+          <button type="button" id="step" title="Advance one tick (S)">STEP ↦</button>
+          <button type="button" id="reset" title="Reset all gate outputs and tick count">RESET</button>
+        </div>
+        <label for="speed">TICK SPEED: <span id="speedVal">2</span> / sec</label>
+        <input id="speed" type="range" min="1" max="10" value="2">
+        <div class="hint">Two-phase snapshot engine: reads previous tick, commits all gates simultaneously.</div>
+      </div>
+
+      <div class="section">PRESETS</div>
+      <div class="panel controls">
+        <button type="button" class="blue" id="sr">SR-LATCH (NOR)</button>
+        <button type="button" id="half">HALF ADDER</button>
+        <button type="button" id="ring">RING OSCILLATOR</button>
+        <button type="button" class="danger-outline" id="clear">CLEAR BOARD</button>
+      </div>
+
+      <div class="section">EDITING</div>
+      <div class="panel">
+        <div class="controls">
+          <button type="button" id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ UNDO</button>
+          <button type="button" id="redoBtn" title="Redo (Ctrl+Y)" disabled>↷ REDO</button>
+          <button type="button" id="deleteBtn" title="Delete selected node or wire (Delete)" disabled>DELETE</button>
+        </div>
+        <label class="inline-check" for="snapToggle">
+          <input id="snapToggle" type="checkbox" checked>
+          <span>Snap to 20px grid</span>
+        </label>
+      </div>
+
+      <div class="section">SAVE / LOAD</div>
+      <div class="panel controls">
+        <button type="button" id="export">EXPORT JSON</button>
+        <button type="button" id="importBtn">IMPORT JSON</button>
+        <input hidden id="file" type="file" accept="application/json,.json">
+      </div>
+
+      <div class="hint">Autosaves locally via <code>localStorage</code>. Export JSON for portable backups.</div>
+    </aside>
+
+    <main>
+      <div class="topline">
+        <div>
+          <h1>LOGIC WORKSPACE</h1>
+          <div class="sub">Drag by title bar · double-click title to rename · click output &amp; input to wire · click wire to select</div>
+        </div>
+        <div class="top-actions">
+          <div class="zoom-group" role="group" aria-label="Workspace zoom">
+            <button type="button" id="zoomOut" title="Zoom out">−</button>
+            <span id="zoomVal">100%</span>
+            <button type="button" id="zoomIn" title="Zoom in">+</button>
+          </div>
+          <div class="status paused" id="runStatus">● PAUSED</div>
+        </div>
+      </div>
+
+      <div class="workspace" id="workspace">
+        <div class="board-stage" id="boardStage">
+          <div class="board" id="board">
+            <svg class="wires" id="wires" aria-hidden="false"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="log info" id="log" role="status" aria-live="polite">Ready. Place components or load a preset to begin.</div>
+
+      <footer>
+        <span id="counts">0 NODES / 0 WIRES</span>
+        <span id="selInfo">NO SELECTION</span>
+        <span>SPACE: PLAY/PAUSE · S: STEP · DEL: REMOVE · ESC: CANCEL</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
